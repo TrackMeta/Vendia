@@ -6,6 +6,7 @@ export const SETTINGS_TABS = [
   { id: "couriers", label: "Couriers", description: "Con quién despachas y cuánto te cobra cada courier. Cada uno se guarda por separado." },
   { id: "publicidad", label: "Publicidad", description: "Moneda de tu cuenta de anuncios, tipo de cambio e IGV para calcular tu gasto real." },
   { id: "pedidos", label: "Pedidos", description: "Cómo se confirma cada pedido, cuándo cuenta como venta y quién te ayuda." },
+  { id: "cuenta", label: "Mi cuenta", description: "Tu correo de ingreso y tu contraseña. Se guarda aparte del resto." },
 ] as const;
 
 export type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];

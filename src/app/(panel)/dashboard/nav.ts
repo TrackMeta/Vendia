@@ -72,7 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard/equipo", label: "Equipo", icon: UserCog, ownerOnly: true, keywords: "confirmadores comisiones invitar" },
       ...(customDomainsAvailable ? [{ href: "/dashboard/dominios", label: "Dominios", icon: Globe, ownerOnly: true }] : []),
-      { href: "/dashboard/configuracion", label: "Configuración", icon: Settings, ownerOnly: true, keywords: "whatsapp embalaje envio" },
+      { href: "/dashboard/configuracion", label: "Configuración", icon: Settings, ownerOnly: true, keywords: "whatsapp embalaje envio contraseña clave cuenta" },
     ],
   },
 ];

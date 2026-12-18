@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { requireOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { AccountSettings } from "./account-settings";
 import { CouriersSettings, type CourierSettingsRow } from "./couriers-settings";
 import { SettingsForm } from "./settings-form";
 import { parseSettingsTab } from "./settings-tabs";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Configuración" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/dashboard/configuracion">) {
   const { tab } = await searchParams;
-  const { store } = await requireOwner();
+  const { user, store } = await requireOwner();
   const supabase = await createClient();
   const [{ data: settings }, { data: couriers }] = await Promise.all([
     supabase.from("store_settings").select("*").eq("store_id", store.id).single(),
@@ -19,11 +20,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/dashboa
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Configuración" description="Datos de tu tienda y reglas de tus pedidos contraentrega." />
+      <PageHeader title="Configuración" description="Datos de tu tienda, reglas de tus pedidos contraentrega y tu cuenta." />
       <SettingsForm
         storeId={store.id}
         storeSlug={store.slug}
         initialTab={parseSettingsTab(tab)}
+        account={<AccountSettings email={user.email ?? ""} />}
         couriers={<CouriersSettings rows={(couriers ?? []).map((c) => ({ ...c, shipping_cost: Number(c.shipping_cost) }) as CourierSettingsRow)} />}
         initial={{
           name: store.name,

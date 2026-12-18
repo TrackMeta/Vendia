@@ -3,7 +3,7 @@
 import { type FormEvent, startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import { ClipboardCheck, Megaphone, Package, Store, Truck, Users, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, KeyRound, Megaphone, Package, Store, Truck, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +45,7 @@ const TAB_ICONS: Record<SettingsTabId, LucideIcon> = {
   couriers: Package,
   publicidad: Megaphone,
   pedidos: ClipboardCheck,
+  cuenta: KeyRound,
 };
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -63,12 +64,15 @@ export function SettingsForm({
   initial,
   initialTab,
   couriers,
+  account,
 }: {
   storeId: string;
   storeSlug: string;
   initial: Values;
   initialTab: SettingsTabId;
   couriers: React.ReactNode;
+  /** «Mi cuenta» (contraseña): se guarda aparte, fuera del formulario de la tienda. */
+  account: React.ReactNode;
 }) {
   const [state, action, pending] = useActionState(saveSettings, undefined);
   const [logo, setLogo] = useState(initial.logo_path);
@@ -185,7 +189,7 @@ export function SettingsForm({
       <p className="text-sm text-muted-foreground">{current.description}</p>
 
       {/* Un solo formulario: todas las pestañas quedan montadas (solo se ocultan) y se guardan juntas */}
-      <form ref={formRef} onSubmit={submit} onInput={markDirty} className={cn("flex flex-col gap-6", tab === "couriers" && "hidden")}>
+      <form ref={formRef} onSubmit={submit} onInput={markDirty} className={cn("flex flex-col gap-6", (tab === "couriers" || tab === "cuenta") && "hidden")}>
         <input type="hidden" name="logo_path" value={logo} />
         <input type="hidden" name="favicon_path" value={favicon} />
 
@@ -415,6 +419,10 @@ export function SettingsForm({
 
       <TabsContent value="couriers" keepMounted data-settings-tab="couriers">
         {couriers}
+      </TabsContent>
+
+      <TabsContent value="cuenta" keepMounted data-settings-tab="cuenta">
+        {account}
       </TabsContent>
     </Tabs>
   );

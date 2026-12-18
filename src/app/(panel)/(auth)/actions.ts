@@ -85,7 +85,6 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   });
   if (error) {
     if (error.code === "user_already_exists" || error.code === "email_exists") return { error: "Ya existe una cuenta con ese correo. Ingresa o recupera tu contraseña." };
-    if (error.code === "reauthentication_needed") return { error: "Por seguridad, cierra sesión, vuelve a ingresar y cambia tu contraseña enseguida." };
     if (error.code === "weak_password") return { error: "La contraseña es muy débil: usa al menos 8 caracteres combinando letras y números." };
     return { error: emailSendError(error.code) ?? "No pudimos crear tu cuenta. Inténtalo de nuevo." };
   }
@@ -111,7 +110,8 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
   return { message: "Si el correo está registrado, te enviamos un enlace para crear una nueva contraseña." };
 }
 
-export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+/** Valida y guarda la nueva contraseña de la sesión actual. null = guardada. */
+async function setNewPassword(formData: FormData, expired: string): Promise<AuthState | null> {
   const parsed = passwordSchema.safeParse(formData.get("password"));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (formData.get("password") !== formData.get("confirm")) return { error: "Las contraseñas no coinciden." };
@@ -120,10 +120,24 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
   const { error } = await supabase.auth.updateUser({ password: parsed.data });
   if (error) {
     if (error.code === "same_password") return { error: "La nueva contraseña debe ser distinta a la anterior." };
+    if (error.code === "reauthentication_needed") return { error: "Por seguridad, cierra sesión, vuelve a ingresar y cambia tu contraseña enseguida." };
     if (error.code === "weak_password") return { error: "La contraseña es muy débil: usa al menos 8 caracteres combinando letras y números." };
-    return { error: "El enlace expiró. Solicita uno nuevo." };
+    return { error: expired };
   }
+  return null;
+}
+
+/** «Nueva contraseña» (enlace del correo): guarda y entra al panel. */
+export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const failed = await setNewPassword(formData, "El enlace expiró. Solicita uno nuevo.");
+  if (failed) return failed;
   redirect("/dashboard");
+}
+
+/** Configuración → Mi cuenta: cambia la contraseña sin salir de la página. */
+export async function changePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const failed = await setNewPassword(formData, "Tu sesión venció. Vuelve a ingresar e inténtalo de nuevo.");
+  return failed ?? { message: "Listo: tu contraseña cambió. Úsala la próxima vez que ingreses." };
 }
 
 /** Cerrar sesión y volver a ingresar con otra cuenta, regresando a «next» (p. ej. una invitación). */

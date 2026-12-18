@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { updatePassword } from "../actions";
 import { AuthForm } from "../auth-form";
 
@@ -14,6 +15,11 @@ export default function NewPasswordPage() {
         { name: "password", label: "Nueva contraseña", type: "password", autoComplete: "new-password" },
         { name: "confirm", label: "Repite la contraseña", type: "password", autoComplete: "new-password" },
       ]}
+      footer={
+        <Link href="/dashboard" className="underline underline-offset-4">
+          Volver al panel
+        </Link>
+      }
     />
   );
 }

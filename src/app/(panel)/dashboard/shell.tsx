@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Bell, Home, LogOut, Menu, ShoppingBag, Trophy, Truck, Users } from "lucide-react";
+import { ArrowLeftRight, Bell, Home, KeyRound, LogOut, Menu, ShoppingBag, Trophy, Truck, Users } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -218,6 +218,9 @@ function MoreSheet({
         </nav>
         <div className="mt-4 flex flex-col gap-2 border-t pt-3">
           <ThemeToggle value={themePref} onChange={onThemeChange} light />
+          <Link href="/nueva-clave" onClick={close} className="flex items-center gap-2 self-center rounded-md px-3 py-2 text-sm text-muted-foreground active:bg-muted">
+            <KeyRound className="size-4" /> Cambiar contraseña
+          </Link>
           <form action={logoutHere} className="self-center">
             <button type="submit" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-primary active:bg-primary/10">
               <LogOut className="size-4" /> Cerrar sesión
@@ -303,6 +306,13 @@ export function DashboardShell({
           <ThemeToggle value={themePref} onChange={setThemePref} />
         </div>
         <p className="truncate px-3 text-xs text-muted-foreground">{userEmail}</p>
+        <Link
+          href="/nueva-clave"
+          onClick={() => setOpen(false)}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-white"
+        >
+          <KeyRound className="size-4" /> Cambiar contraseña
+        </Link>
         <form action={logoutHere}>
           <button
             type="submit"

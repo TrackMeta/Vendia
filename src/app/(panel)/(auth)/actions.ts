@@ -85,6 +85,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   });
   if (error) {
     if (error.code === "user_already_exists" || error.code === "email_exists") return { error: "Ya existe una cuenta con ese correo. Ingresa o recupera tu contraseña." };
+    if (error.code === "reauthentication_needed") return { error: "Por seguridad, cierra sesión, vuelve a ingresar y cambia tu contraseña enseguida." };
     if (error.code === "weak_password") return { error: "La contraseña es muy débil: usa al menos 8 caracteres combinando letras y números." };
     return { error: emailSendError(error.code) ?? "No pudimos crear tu cuenta. Inténtalo de nuevo." };
   }

@@ -23,12 +23,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Enlaces del panel (https://vendia-theta.vercel.app/dashboard/...) se pueden abrir con la app -->
+            <!-- Enlaces del panel (https://vendia.nodoapp.workers.dev/dashboard/...) se pueden abrir con la app -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vendia-theta.vercel.app" android:pathPrefix="/dashboard" />
+                <data android:scheme="https" android:host="vendia.nodoapp.workers.dev" android:pathPrefix="/dashboard" />
             </intent-filter>
 
             <!-- Atajos al mantener presionado el ícono: «Nuevo pedido» y «Por confirmar» -->

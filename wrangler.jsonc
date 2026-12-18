@@ -30,9 +30,10 @@
   // Las variables que se ponen a mano en el panel de Cloudflare no se borran en cada despliegue
   "keep_vars": true,
   "vars": {
-    // «no» mientras Vercel siga siendo el principal (así la tarea no corre dos veces).
-    // Al mudarse del todo se cambia a «si».
-    "CRON_ACTIVO": "no"
+    // Encendida desde la mudanza a Cloudflare (2026-12-18). En Vercel ya no hay cron (vercel.json).
+    "CRON_ACTIVO": "si",
+    // Dirección de Vendia para la tarea diaria (cloudflare/worker.ts); el resto del código la recibe al armar
+    "NEXT_PUBLIC_SITE_URL": "https://vendia.nodoapp.workers.dev"
   },
   // Registros de errores y tiempos en el panel de Cloudflare
   "observability": { "enabled": true }

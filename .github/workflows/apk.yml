@@ -1,6 +1,6 @@
 # Arma el APK de Vendia (Android) en la nube y lo publica para descargar. Se corre a mano
 # (Actions → «APK de Vendia» → Run workflow) o solo cuando cambia algo de app-android/. La web (el panel)
-# NO necesita un APK nuevo: se actualiza sola con cada deploy de Vercel, porque el APK la carga desde ahí.
+# NO necesita un APK nuevo: se actualiza sola con cada deploy (Cloudflare), porque el APK la carga desde ahí.
 #
 # Descarga fija (siempre el último): https://github.com/TrackMeta/Vendia/releases/latest/download/Vendia.apk
 #

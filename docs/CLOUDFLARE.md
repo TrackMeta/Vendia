@@ -1,6 +1,6 @@
 # Vendia en Cloudflare: guía paso a paso
 
-> Preparado el 2026-12-18. Vercel **sigue funcionando** mientras tanto: nada de esto apaga lo que ya existe.
+> Preparado y publicado el 2026-12-18. **Desde ese día Vendia vive en Cloudflare**; Vercel queda unas semanas de respaldo.
 
 ## Cómo queda armado
 
@@ -9,7 +9,7 @@
 - Dirección: **`https://vendia.nodoapp.workers.dev`**. Más adelante se le pondrá un **dominio propio**.
 - El servidor corre junto a la base de Supabase (São Paulo), como en Vercel (`placement` en `wrangler.jsonc`).
 - Caché de las landings: **KV** y **D1** de Cloudflare (gratis, sin tarjeta). Publicar o editar la limpia al instante.
-- Tarea diaria: el reloj de Cloudflare (`cloudflare/worker.ts`), **apagada** (`CRON_ACTIVO = "no"`) hasta la mudanza final.
+- Tarea diaria: el reloj de Cloudflare (`cloudflare/worker.ts`), **encendida** (`CRON_ACTIVO = "si"`). Vercel ya no tiene cron.
 - **Dominios propios**: ocultos en Cloudflare. Requieren que Vendia tenga su propio dominio (Cloudflare for SaaS).
 - Plan **gratis** para empezar. Si algo se pasa de los 10 ms por visita (error 1102), se pasa al plan de 5 dólares (es por cuenta: cubre también a Nodo).
 
@@ -27,7 +27,7 @@
 2. Menú → **Almacenamiento y bases de datos** → **D1** → **Crear** → nombre **`vendia-cache`**.
 3. Copia el **ID** de cada uno y pásaselo a Claude: no son secretos. Claude los pone en `wrangler.jsonc`.
 
-## Paso 3 · Conectar GitHub (Rodrigo)
+## Paso 3 · Conectar GitHub (Rodrigo) ✅ hecho el 2026-12-18
 
 1. **Workers y Pages** → **Crear** (Create) → **Importar un repositorio** (Import a repository) → elige **Vendia**.
    Vendia está en la cuenta de GitHub **TrackMeta** (Nodo está en otra). Si no aparece, toca agregar cuenta de GitHub y dale permiso a TrackMeta → Vendia.
@@ -36,7 +36,7 @@
 4. Comando de despliegue (Deploy command): `npx opennextjs-cloudflare deploy`
 5. Rama: **main**.
 
-## Paso 4 · Variables (Rodrigo, con `.env.local` abierto en el Bloc de notas)
+## Paso 4 · Variables (Rodrigo, con `.env.local` abierto en el Bloc de notas) ✅ A y los 3 primeros secretos de B, 2026-12-18
 
 Nunca pegues estos valores en el chat: se copian directo de un lado al otro.
 
@@ -52,14 +52,13 @@ Nunca pegues estos valores en el chat: se copian directo de un lado al otro.
 
 | Nombre | De dónde sale |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` | los mismos valores de la tabla A |
 | `SUPABASE_SECRET_KEY` | `.env.local` |
 | `APP_ENCRYPTION_KEY` | `.env.local`: **el mismo de Vercel**, o no se podrán leer los tokens de Meta ya guardados |
 | `CRON_SECRET` | `.env.local`: el mismo de Vercel |
-| `FCM_SERVICE_ACCOUNT` | Vercel → Settings → Environment Variables (avisos de la app de celular) |
-| `PRICE_TEST_SECRET` | Vercel, si existe allí |
+| `FCM_SERVICE_ACCOUNT` | Vercel → Settings → Environment Variables (avisos de la app de celular) · **pendiente** |
+| `PRICE_TEST_SECRET` | Vercel, si existe allí (si no está, Vendia usa una derivada de `SUPABASE_SECRET_KEY`) · **pendiente** |
 
-## Paso 5 · Permitir el inicio de sesión (Rodrigo)
+## Paso 5 · Permitir el inicio de sesión (Rodrigo) ✅ hecho el 2026-12-18
 
 En Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** → agrega `https://vendia.nodoapp.workers.dev/**`.
 
@@ -70,13 +69,23 @@ En Supabase → **Authentication** → **URL Configuration** → **Redirect URLs
   - Menos de 10 ms → se queda gratis.
   - Si aparecen errores 1102 → plan de 5 dólares **antes** de mover los anuncios.
 
-## Paso 7 · Mudanza final (cuando todo esté probado)
+## Paso 7 · Mudanza final (decidida el 2026-12-18)
 
-1. `wrangler.jsonc` → `"CRON_ACTIVO": "si"` (tarea diaria en Cloudflare). Quitar el cron de `vercel.json`.
-2. Supabase (SQL): cambiar `site_url` (lectura de Meta cada hora y avisos) a la dirección de Cloudflare.
-3. Cambiar los links de los anuncios de Meta a la dirección nueva.
-4. App de celular: cambiar la dirección en `app-android` y generar el APK de nuevo.
-5. Dejar Vercel unas semanas de respaldo y después borrar el proyecto.
+Hecho por Claude:
+- ✅ Tarea diaria encendida en Cloudflare (`CRON_ACTIVO = "si"`) y quitada de `vercel.json`.
+- ✅ App de celular apuntando a `vendia.nodoapp.workers.dev` (el APK nuevo lo arma GitHub Actions solo).
+- ✅ SQL listo: `supabase/actualizacion-cloudflare.sql`.
+
+Pendiente de Rodrigo, en este orden:
+1. Cloudflare → vendia → Configuración → Variables y secretos de runtime: `FCM_SERVICE_ACCOUNT` (y `PRICE_TEST_SECRET` si existe), copiados de Vercel.
+2. Supabase → SQL Editor: pegar `supabase/actualizacion-cloudflare.sql` → Run.
+3. Supabase → Authentication → URL Configuration → **Site URL**: `https://vendia.nodoapp.workers.dev`.
+4. Instalar el APK nuevo (GitHub → Releases → Vendia.apk).
+5. Cambiar los links de los anuncios de Meta (si hay) a `https://vendia.nodoapp.workers.dev/p/...`.
+6. Mirar Métricas (tiempo de CPU) antes de subir el gasto en anuncios.
+7. En unas semanas: quitar las URL de Vercel en Supabase y borrar el proyecto de Vercel.
+
+Cuando Vendia tenga **dominio propio** se repiten: SQL de `site_url`, Site URL de Supabase, APK y links de anuncios.
 
 ## Si algo falla al desplegar
 

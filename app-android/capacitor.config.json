@@ -3,10 +3,10 @@
   "appName": "Vendia",
   "webDir": "www",
   "server": {
-    "url": "https://vendia-theta.vercel.app/dashboard",
+    "url": "https://vendia.nodoapp.workers.dev/dashboard",
     "androidScheme": "https",
     "errorPath": "offline.html",
-    "allowNavigation": ["vendia-theta.vercel.app"]
+    "allowNavigation": ["vendia.nodoapp.workers.dev"]
   },
   "android": {
     "allowMixedContent": false,

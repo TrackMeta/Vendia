@@ -1,7 +1,7 @@
 # APK de Vendia (Android)
 
 Envoltorio [Capacitor](https://capacitorjs.com) que abre el panel de Vendia
-(https://vendia-theta.vercel.app/dashboard) como una app del celular, con avisos, ícono y atajos propios.
+(https://vendia.nodoapp.workers.dev/dashboard) como una app del celular, con avisos, ícono y atajos propios.
 
 - **Paquete:** `pe.nodo2.app` (no se puede cambiar: es el que está registrado en Firebase, proyecto «Nodo 2»).
 - **La web se actualiza sola:** cada deploy de Vercel ya llega a la app, sin APK nuevo.
@@ -19,7 +19,7 @@ Envoltorio [Capacitor](https://capacitorjs.com) que abre el panel de Vendia
 - **Plugin nativo `VendiaNativo`:** `info`, `barras`, `abrirExterno` (WhatsApp, llamadas, mapas), `guardarArchivo`
   (Descargas), `compartirArchivo` e `imprimir` (deja «Guardar como PDF»).
 - **Pantalla de inicio animada:** `MainActivity` (fondo rojo; la V blanca entra con rebote, late mientras carga y crece al abrir la app). Se cierra cuando la web llama `VendiaNativo.listo()` (o 4 s después de cargar; tope 12 s). La V sale de `drawable-nodpi/inicio_v.png` (`tools-iconos.mjs`).
-- **Atajos del ícono:** «Nuevo pedido» y «Por confirmar». Los enlaces `https://vendia-theta.vercel.app/dashboard/...`
+- **Atajos del ícono:** «Nuevo pedido» y «Por confirmar». Los enlaces `https://vendia.nodoapp.workers.dev/dashboard/...`
   también se pueden abrir con la app.
 - **Sonidos de los avisos** (`res/raw`): `dingdong`, `caja`, `moneda`, `campana` (canales `vendia_*`;
   `vendia_silencio` no suena). Se generan con `node app-android/tools-sonidos.mjs` (mismas notas que la web).

@@ -1,0 +1,10 @@
+# Cloudflare: cabeceras de los archivos fijos (en Vercel las pone next.config.ts y este archivo no se usa)
+/ubigeo-pe.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/couriers/*
+  Cache-Control: public, max-age=86400
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -33,6 +33,11 @@ next-env.d.ts
 .pnp
 .pnp.*
 npm-debug.log*
+# Cloudflare (OpenNext / wrangler): armado y archivos locales, con claves en .dev.vars
+.open-next/
+.wrangler/
+.dev.vars*
+
 supabase/.temp/
 supabase/.branches/
 

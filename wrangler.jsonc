@@ -1,0 +1,39 @@
+// Cloudflare (Workers): Vendia armado con OpenNext (`npm run cf:build`).
+// Cuenta de Cloudflare de Nodo (subdominio «nodoapp»), proyecto «vendia» → https://vendia.nodoapp.workers.dev
+// (más adelante, con dominio propio de Vendia)
+// Guía paso a paso: docs/CLOUDFLARE.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vendia",
+  // Arranque propio: el de OpenNext + la tarea diaria (ver cloudflare/worker.ts)
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // El servidor corre junto a la base de Supabase (São Paulo), como en Vercel
+  "placement": { "region": "aws:sa-east-1" },
+  "services": [
+    // Se llama a sí mismo para refrescar la caché (el nombre debe ser igual a "name")
+    { "binding": "WORKER_SELF_REFERENCE", "service": "vendia" }
+  ],
+  // Caché de las landings (KV) y registro de qué se limpió al publicar (D1).
+  // Creados a mano en Cloudflare el 2026-12-18, los dos con el nombre «vendia-cache» (los id no son secretos).
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" }],
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "vendia-cache", "database_id": "39cc4d24-bf12-49ff-97fe-959af4a31e43" }
+  ],
+  // Tarea diaria a las 6:00 a. m. de Perú (11:00 UTC), igual que en Vercel
+  "triggers": { "crons": ["0 11 * * *"] },
+  // Las variables que se ponen a mano en el panel de Cloudflare no se borran en cada despliegue
+  "keep_vars": true,
+  "vars": {
+    // «no» mientras Vercel siga siendo el principal (así la tarea no corre dos veces).
+    // Al mudarse del todo se cambia a «si».
+    "CRON_ACTIVO": "no"
+  },
+  // Registros de errores y tiempos en el panel de Cloudflare
+  "observability": { "enabled": true }
+}

@@ -6,6 +6,12 @@ import { normalizeContent } from "./defaults";
 import { stripContentCosts } from "./public-content";
 import type { LandingRenderData, PublicLanding } from "./types";
 
+/**
+ * Respaldo por si algo cambió sin limpiar la caché (publicar o editar la limpia al instante).
+ * En Cloudflare 1 hora: la caché gratis (KV) permite 1000 escrituras al día.
+ */
+const LANDING_CACHE_SECONDS = process.env.NEXT_PUBLIC_HOSTING === "cloudflare" ? 3600 : 300;
+
 export function landingCacheTag(storeSlug: string, slug: string) {
   return `landing:${storeSlug}:${slug}`;
 }
@@ -25,7 +31,7 @@ export async function getPublicLanding(storeSlug: string, slug: string): Promise
       return (data as PublicLanding | null) ?? null;
     },
     ["public-landing", storeSlug, slug],
-    { tags: [landingCacheTag(storeSlug, slug)], revalidate: 300 },
+    { tags: [landingCacheTag(storeSlug, slug)], revalidate: LANDING_CACHE_SECONDS },
   );
   return cached();
 }

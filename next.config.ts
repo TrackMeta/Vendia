@@ -4,7 +4,11 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : undefined;
 
+// Dónde corre Vendia (ver src/lib/hosting.ts): Vercel marca su armado con VERCEL=1 y el de Cloudflare (OpenNext) con NEXT_PRIVATE_STANDALONE=true
+const hosting = process.env.VERCEL ? "vercel" : process.env.NEXT_PRIVATE_STANDALONE === "true" ? "cloudflare" : "local";
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_HOSTING: hosting },
   turbopack: {
     rules: {
       "*.css": {
@@ -47,7 +51,8 @@ const nextConfig: NextConfig = {
     // Los datos nunca tienen más de 30 s, y cualquier cambio que hagas (revalidatePath) limpia esta memoria.
     staleTimes: { dynamic: 30, static: 30 },
     // El panel y las landings tienen bases separadas: la página «no existe» general va aparte
-    globalNotFound: true,    serverActions: {
+    globalNotFound: true,
+    serverActions: {
       // Las imágenes se suben directo a Supabase Storage desde el navegador;
       // las Server Actions solo reciben JSON.
       bodySizeLimit: "2mb",

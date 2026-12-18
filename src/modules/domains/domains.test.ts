@@ -87,6 +87,7 @@ describe("Dominios propios", () => {
 
   it("el panel de Vendia no se reescribe", () => {
     expect(isAppHost("vendia-abc.vercel.app", "https://vendia.pe")).toBe(true);
+    expect(isAppHost("app.vendia.workers.dev", "https://vendia.pe")).toBe(true);
     expect(isAppHost("localhost:3000", undefined)).toBe(true);
     expect(isAppHost("vendia.pe", "https://vendia.pe")).toBe(true);
     expect(isAppHost("mitienda.pe", "https://vendia.pe")).toBe(false);

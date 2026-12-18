@@ -9,7 +9,7 @@ import { syncDueMetaStores } from "@/modules/meta/sync";
 export const maxDuration = 60;
 
 /**
- * Tarea diaria (Vercel Cron, ver vercel.json; el plan Hobby solo permite crons diarios).
+ * Tarea diaria: Vercel Cron (vercel.json) o Cloudflare (wrangler.jsonc → cloudflare/worker.ts).
  * Primero lo rápido e importante (la limpieza), después lo que puede tardar (Meta): así, aunque
  * haya muchas tiendas y se acabe el minuto, la limpieza siempre se hace.
  * 1. Borra los formularios abandonados y los lotes exportados de más de 30 días.

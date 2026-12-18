@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { SimpleBadge } from "@/components/dashboard/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMyStores, requireOwner } from "@/lib/auth";
+import { customDomainsAvailable } from "@/lib/hosting";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { dnsRecords, isApex } from "@/modules/domains";
@@ -13,6 +14,13 @@ export const metadata: Metadata = { title: "Dominios" };
 
 export default async function DomainsPage() {
   const { user, store } = await requireOwner();
+  if (!customDomainsAvailable) {
+    return (
+      <div className="flex max-w-3xl flex-col gap-6">
+        <PageHeader title="Dominios" description="Por ahora los dominios propios no están disponibles. Tus landings siguen funcionando con su dirección normal." />
+      </div>
+    );
+  }
   const supabase = await createClient();
   const stores = (await getMyStores()).filter((s) => s.role === "owner");
   const [{ data: domains }, { data: landings }] = await Promise.all([

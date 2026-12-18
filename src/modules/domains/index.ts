@@ -118,10 +118,10 @@ export function checkDns(domain: string, found: DnsLookup): { ok: true } | { ok:
   return { ok: false, error: `El registro ${expected.type} «${expected.name}» debe apuntar a ${expected.value} (encontrado: ${what || "nada"}).` };
 }
 
-/** Hosts que son el propio Vendia (panel, previews de Vercel y local): no se reescriben. */
+/** Hosts que son el propio Vendia (panel, Vercel, Cloudflare *.workers.dev y local): no se reescriben. */
 export function isAppHost(host: string, appUrl: string | undefined): boolean {
   const h = host.toLowerCase().replace(/:\d+$/, "");
-  if (h === "localhost" || h === "127.0.0.1" || h.endsWith(".localhost") || h.endsWith(".vercel.app")) return true;
+  if (h === "localhost" || h === "127.0.0.1" || h.endsWith(".localhost") || h.endsWith(".vercel.app") || h.endsWith(".workers.dev")) return true;
   try {
     const app = appUrl ? new URL(appUrl).hostname.toLowerCase() : null;
     return Boolean(app && (h === app || h === `www.${app}`));

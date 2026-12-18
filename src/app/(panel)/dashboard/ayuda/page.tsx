@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { requireStore } from "@/lib/auth";
+import { customDomainsAvailable } from "@/lib/hosting";
 import { ShowWelcomeButton } from "./show-welcome";
 
 export const metadata: Metadata = { title: "Ayuda" };
@@ -65,13 +66,13 @@ const GUIDES: Guide[] = [
     link: { href: "/dashboard/abandonados", label: "Ver abandonados" },
   },
   {
-    title: "Equipo, tiendas y dominios",
+    title: customDomainsAvailable ? "Equipo, tiendas y dominios" : "Equipo y tiendas",
     steps: [
       "Equipo: invita confirmadores. Ven pedidos, logística y clientes, pero no gastos ni configuración.",
       "Puedes tener varias tiendas: cámbialas con el selector arriba a la izquierda.",
-      "Dominios: usa tu propio dominio para tus landings (uno por tienda o uno para todas).",
+      ...(customDomainsAvailable ? ["Dominios: usa tu propio dominio para tus landings (uno por tienda o uno para todas)."] : []),
     ],
-    link: { href: "/dashboard/dominios", label: "Ir a Dominios" },
+    ...(customDomainsAvailable ? { link: { href: "/dashboard/dominios", label: "Ir a Dominios" } } : {}),
   },
 ];
 

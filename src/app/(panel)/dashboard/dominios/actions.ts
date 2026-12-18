@@ -4,6 +4,7 @@ import { resolve4, resolve6, resolveCname, resolveTxt } from "node:dns/promises"
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
+import { customDomainsAvailable } from "@/lib/hosting";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { checkDns, hasVerifyTxt, isValidDomain, normalizeDomain, recordName, verifyHost, verifyValue, wwwCompanion } from "@/modules/domains";
@@ -24,12 +25,13 @@ async function addWwwRedirect(domain: string) {
 
 export async function addDomain(input: { domain: string; scope: "store" | "all" }): Promise<ActionResult> {
   const { user, store } = await requireOwner();
+  if (!customDomainsAvailable) return { ok: false, error: "Por ahora los dominios propios no están disponibles." };
   const parsed = z.object({ domain: z.string().max(260), scope: z.enum(["store", "all"]) }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "Datos inválidos" };
   const domain = normalizeDomain(parsed.data.domain);
   if (!isValidDomain(domain)) return { ok: false, error: "Escribe un dominio válido, por ejemplo tienda.midominio.pe" };
   const app = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname : "";
-  if (domain === app || domain.endsWith(`.${app}`) || domain.endsWith(".vercel.app")) return { ok: false, error: "Ese dominio no se puede usar" };
+  if (domain === app || domain.endsWith(`.${app}`) || domain.endsWith(".vercel.app") || domain.endsWith(".workers.dev")) return { ok: false, error: "Ese dominio no se puede usar" };
 
   const supabase = await createClient();
   const { data: row, error } = await supabase

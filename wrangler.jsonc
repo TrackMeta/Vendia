@@ -26,8 +26,8 @@
     { "binding": "NEXT_INC_CACHE_KV", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" },
     { "binding": "NEXT_TAG_CACHE_KV", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" }
   ],
-  // Tarea diaria a las 6:00 a. m. de Perú (11:00 UTC), igual que en Vercel
-  "triggers": { "crons": ["0 11 * * *"] },
+  // Tarea diaria a las 6:00 a. m. de Perú (11:00 UTC) y despertador cada minuto (ver cloudflare/worker.ts)
+  "triggers": { "crons": ["0 11 * * *", "* * * * *"] },
   // Las variables que se ponen a mano en el panel de Cloudflare no se borran en cada despliegue
   "keep_vars": true,
   "vars": {

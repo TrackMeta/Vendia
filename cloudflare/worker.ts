@@ -7,15 +7,14 @@ type Env = {
   CRON_SECRET?: string;
   CRON_ACTIVO?: string;
   NEXT_PUBLIC_SITE_URL?: string;
-  WORKER_SELF_REFERENCE?: { fetch(request: Request): Promise<Response> };
 };
 type Ctx = { waitUntil(promise: Promise<unknown>): void };
 type Controller = { cron?: string };
 
 /** Reloj de cada minuto (wrangler.jsonc → triggers.crons). */
 const WAKE_CRON = "* * * * *";
-/** Ruta que carga la misma página que las landings sin ser ninguna tienda («_» no es un enlace de tienda válido). */
-const WAKE_PATH = "/p/_/despertar";
+/** Ruta que mantiene frescas las landings publicadas (src/app/api/cron/despertar/route.ts). */
+const WAKE_PATH = "/api/cron/despertar";
 
 const worker = {
   fetch: handler.fetch,
@@ -25,16 +24,19 @@ const worker = {
 
     /**
      * Despertador: Cloudflare apaga Vendia tras un rato sin visitas y la primera visita esperaba ~1 s.
-     * Cada minuto se visita la página de las landings por el enlace a sí mismo (WORKER_SELF_REFERENCE),
-     * que corre en el mismo lugar que las visitas reales (placement junto a Supabase): así está despierta.
-     * No cuenta como visita (las visitas y el pixel se registran desde el navegador).
+     * Cada minuto se llama a /api/cron/despertar POR INTERNET (fetch normal, no el enlace interno):
+     * así entra por la misma puerta que los clientes y corre donde corren sus visitas (placement).
+     * Medido el 2026-12-18: por el enlace interno (WORKER_SELF_REFERENCE) no servía.
      */
     if (controller.cron === WAKE_CRON) {
-      if (!env.WORKER_SELF_REFERENCE) return;
+      if (!env.CRON_SECRET || !env.NEXT_PUBLIC_SITE_URL) return;
       ctx.waitUntil(
-        env.WORKER_SELF_REFERENCE.fetch(new Request(new URL(WAKE_PATH, base), { headers: { "user-agent": "Vendia-despertador" } }))
-          .then((res) => res.arrayBuffer())
-          .catch(() => undefined),
+        fetch(new URL(WAKE_PATH, base), { headers: { authorization: `Bearer ${env.CRON_SECRET}`, "user-agent": "Vendia-despertador" } })
+          .then(async (res) => {
+            if (!res.ok) console.error(`Despertador: respondió ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+            else await res.arrayBuffer();
+          })
+          .catch((e) => console.error(`Despertador: no se pudo llamar (${e instanceof Error ? e.message : String(e)})`)),
       );
       return;
     }

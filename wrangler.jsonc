@@ -19,11 +19,12 @@
     // Se llama a sí mismo para refrescar la caché (el nombre debe ser igual a "name")
     { "binding": "WORKER_SELF_REFERENCE", "service": "vendia" }
   ],
-  // Caché de las landings (KV) y registro de qué se limpió al publicar (D1).
-  // Creados a mano en Cloudflare el 2026-12-18, los dos con el nombre «vendia-cache» (los id no son secretos).
-  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" }],
-  "d1_databases": [
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "vendia-cache", "database_id": "39cc4d24-bf12-49ff-97fe-959af4a31e43" }
+  // Caché de las landings y registro de qué se limpió al publicar: los dos en el mismo KV «vendia-cache»
+  // (creado a mano el 2026-12-18; el id no es secreto). Sus claves no chocan: «incremental-cache/…» y «<build>/<etiqueta>».
+  // El D1 «vendia-cache» ya no se usa (quedó en Estados Unidos y hacía lenta cada visita): se puede borrar.
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" }
   ],
   // Tarea diaria a las 6:00 a. m. de Perú (11:00 UTC), igual que en Vercel
   "triggers": { "crons": ["0 11 * * *"] },

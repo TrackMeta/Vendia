@@ -8,7 +8,7 @@
 - Va en la **misma cuenta de Cloudflare de Nodo** (subdominio «nodoapp»; Nodo es el proyecto «app»).
 - Dirección: **`https://vendia.nodoapp.workers.dev`**. Más adelante se le pondrá un **dominio propio**.
 - El servidor corre junto a la base de Supabase (São Paulo), como en Vercel (`placement` en `wrangler.jsonc`).
-- Caché de las landings: **KV** y **D1** de Cloudflare (gratis, sin tarjeta). Publicar o editar la limpia al instante.
+- Caché de las landings: **KV** de Cloudflare (gratis, sin tarjeta). Publicar o editar la limpia en menos de ~1 minuto. (El D1 «vendia-cache» ya no se usa: quedó en EE. UU. y sumaba ~150 ms por visita.)
 - Tarea diaria: el reloj de Cloudflare (`cloudflare/worker.ts`), **encendida** (`CRON_ACTIVO = "si"`). Vercel ya no tiene cron.
 - **Dominios propios**: ocultos en Cloudflare. Requieren que Vendia tenga su propio dominio (Cloudflare for SaaS).
 - Plan **gratis** para empezar. Si algo se pasa de los 10 ms por visita (error 1102), se pasa al plan de 5 dólares (es por cuenta: cubre también a Nodo).

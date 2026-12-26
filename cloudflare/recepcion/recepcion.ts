@@ -42,6 +42,9 @@ const COPIA_CERCANA_S = 60;
 const MAX_ARCHIVOS = 20;
 const MAX_RENOVAR = 10;
 
+/** Landings que se pusieron al día hace poco tras una versión nueva de Vendia. */
+const puestaAlDia = new Map<string, number>();
+
 const clavePagina = (path: string) => `recepcion/pagina${path}`;
 const claveArchivo = (path: string) => `recepcion/archivo${path}`;
 
@@ -145,10 +148,13 @@ const recepcion = {
     if (request.method === "GET" && path.startsWith("/_next/static/")) {
       const res = await env.VENDIA.fetch(request);
       if (res.status !== 404) return res;
-      // Archivo de una versión anterior de Vendia que todavía usa una página guardada: sale del respaldo y la página
-      // se renueva (una sola vez por visita: cada landing tiene un solo CSS)
-      const desde = path.endsWith(".css") ? landingDe(request.headers.get("referer"), url.origin) : null;
-      if (desde) ctx.waitUntil(leer(desde, env).then((p) => (p?.html.includes(path) ? renovar(desde, url.origin, env, p) : undefined)));
+      // Archivo de una versión anterior de Vendia que todavía usa una página guardada: sale del respaldo y la página se
+      // renueva. Una visita pide varios a la vez: con uno basta (como máximo una renovación por minuto)
+      const desde = landingDe(request.headers.get("referer"), url.origin);
+      if (desde && Date.now() - (puestaAlDia.get(desde) ?? 0) > 60_000) {
+        puestaAlDia.set(desde, Date.now());
+        ctx.waitUntil(leer(desde, env).then((p) => (p?.html.includes(path) ? renovar(desde, url.origin, env, p) : undefined)));
+      }
       const { value, metadata } = await env.PAGINAS.getWithMetadata(claveArchivo(path), { type: "stream" });
       const tipo = (metadata as { tipo?: string } | null)?.tipo;
       return value

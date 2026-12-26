@@ -3,7 +3,7 @@
 import { DEFAULT_PRIVACY_NOTICE } from "@/modules/landing/schema";
 import { Check, CheckCircle2, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { publicAssetUrl } from "@/lib/env";
 import { formatMoney } from "@/lib/format";
 import { sessionId, trackEvent } from "@/modules/analytics/track";
@@ -22,13 +22,27 @@ const TEXT_ALIGN = { left: "text-left", center: "text-center", right: "text-righ
 const inputClass =
   "h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-zinc-900";
 
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+function Field({ label, required, group, children }: { label: string; required?: boolean; group?: boolean; children: React.ReactNode }) {
+  const labelId = useId();
+  const title = (
+    <span id={labelId} className="text-sm font-semibold text-zinc-800">
+      {label}
+      {required ? <span className="text-red-500"> *</span> : null}
+    </span>
+  );
+  // Varios campos juntos (ubicación) no van en un <label>: tocar una opción activaría su primer campo
+  // (se reabría la lista de Departamento y parecía que no se había elegido nada)
+  if (group) {
+    return (
+      <div role="group" aria-labelledby={labelId} className="flex flex-col gap-1.5">
+        {title}
+        {children}
+      </div>
+    );
+  }
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-semibold text-zinc-800">
-        {label}
-        {required ? <span className="text-red-500"> *</span> : null}
-      </span>
+      {title}
       {children}
     </label>
   );
@@ -381,7 +395,7 @@ export function CodForm({
                     <input className={inputClass} inputMode="numeric" maxLength={8} value={dni} onChange={(e) => setDni(e.target.value.replace(/\D/g, ""))} />
                   </Field>
                 ) : null}
-                <Field label="Ubicación" required>
+                <Field label="Ubicación" required group>
                   <UbigeoPicker value={ubigeo} onChange={setUbigeo} search={fieldsBlock?.districtSearch ?? true} />
                 </Field>
                 <Field label="Dirección completa" required>

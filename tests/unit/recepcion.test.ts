@@ -163,14 +163,17 @@ describe("recepcionista: cambios", () => {
 
 describe("recepcionista: versiones nuevas de Vendia", () => {
   it("los archivos de la versión anterior salen del respaldo y la copia se pone al día", async () => {
-    const { estado, visitar } = montar();
+    const { estado, visitar, paginasPedidas } = montar();
     await visitar(LANDING);
     estado.archivos = new Set(["v2"]);
     estado.responder = () => html(pagina("landing", "v2"));
     const js = await visitar(`${T}/_next/static/chunks/v1.js`);
     expect([js.status, js.headers.get("content-type"), await js.text()]).toEqual([200, "text/javascript", "archivo v1"]);
     expect(await (await visitar(LANDING)).text()).toContain("v1.js");
-    await visitar(`${T}/_next/static/chunks/v1.css`, { headers: { referer: `${LANDING}?fbclid=1` } });
+    // Cualquier archivo que falte basta para renovarla, aunque el CSS no haya cambiado; varios a la vez, una sola vez
+    const pedidas = paginasPedidas();
+    for (const f of ["v1.js", "v1.css"]) await visitar(`${T}/_next/static/chunks/${f}`, { headers: { referer: `${LANDING}?fbclid=1` } });
+    expect(paginasPedidas()).toBe(pedidas + 1);
     expect(await (await visitar(LANDING)).text()).toContain("v2.js");
   });
 

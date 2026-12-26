@@ -1,5 +1,5 @@
-// PRUEBA (rama recepcion-prueba): «recepcionista» de las landings → https://tienda.nodoapp.workers.dev
-// Entrega la landing ya armada sin despertar a Vendia (el proyecto «vendia» no cambia).
+// «Recepcionista» de las landings → https://tienda.nodoapp.workers.dev (ver docs/CLOUDFLARE.md)
+// Entrega la landing ya armada sin despertar a Vendia.
 // Se publica desde GitHub con directorio raíz cloudflare/recepcion y `npx wrangler deploy`.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",

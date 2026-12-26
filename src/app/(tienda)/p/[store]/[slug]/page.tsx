@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { publicAssetUrl } from "@/lib/env";
 import { abCookieName, pickVariant, variantUrl } from "@/modules/landing/ab";
 import { angleKeyFromQuery, angleName, applyAngle, findAngle } from "@/modules/landing/angles";
 import { savedPriceVariant, signPriceVariantB } from "@/modules/landing/price-test";
-import { getPublicLanding, toRenderData } from "@/modules/landing/public-data";
+import { getFreshPublicLanding, getPublicLanding, toRenderData } from "@/modules/landing/public-data";
 import { AbRemember } from "@/modules/landing/render/ab-remember";
 import { googleFontHref } from "@/modules/landing/fonts";
 import { LandingRenderer } from "@/modules/landing/render/landing-renderer";
@@ -13,6 +13,11 @@ import { LandingRenderer } from "@/modules/landing/render/landing-renderer";
 /** Prueba de precio: mitad y mitad (fuera del componente: es azar, no parte del render). */
 function pickPriceVariant(): "A" | "B" {
   return Math.random() < 0.5 ? "A" : "B";
+}
+
+/** El «recepcionista» (cloudflare/recepcion) pide los datos frescos para guardar la página recién publicada. */
+async function loadLanding(store: string, slug: string) {
+  return (await headers()).has("x-recepcion-fresca") ? getFreshPublicLanding(store, slug) : getPublicLanding(store, slug);
 }
 
 function firstImage(landing: NonNullable<Awaited<ReturnType<typeof getPublicLanding>>>): string | null {
@@ -23,7 +28,7 @@ function firstImage(landing: NonNullable<Awaited<ReturnType<typeof getPublicLand
 
 export async function generateMetadata({ params }: PageProps<"/p/[store]/[slug]">): Promise<Metadata> {
   const { store, slug } = await params;
-  const landing = await getPublicLanding(store, slug);
+  const landing = await loadLanding(store, slug);
   if (!landing) return { title: "Página no encontrada" };
 
   const image = firstImage(landing);
@@ -48,7 +53,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[store]/[slug]"
 export default async function PublicLandingPage({ params, searchParams }: PageProps<"/p/[store]/[slug]">) {
   const { store, slug } = await params;
   const query = await searchParams;
-  const landing = await getPublicLanding(store, slug);
+  const landing = await loadLanding(store, slug);
   if (!landing) notFound();
 
   // Prueba A/B: el visitante va a una variante según su peso y siempre ve la misma
@@ -99,8 +104,12 @@ export default async function PublicLandingPage({ params, searchParams }: PagePr
   const fontHref = googleFontHref(data.content.theme.font);
   const heroImage = firstImage(landing);
 
+  // Igual para todos los visitantes: el «recepcionista» puede guardarla ya armada
+  const sameForAll = !variants.length && !fromTest && !testing;
+
   return (
     <>
+      {sameForAll ? <meta name="vd-recepcion" content="si" /> : null}
       {fontHref ? (
         <>
           <link rel="preconnect" href="https://fonts.googleapis.com" />

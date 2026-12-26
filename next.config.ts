@@ -8,7 +8,11 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 const hosting = process.env.VERCEL ? "vercel" : process.env.NEXT_PRIVATE_STANDALONE === "true" ? "cloudflare" : "local";
 
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_HOSTING: hosting },
+  env: {
+    NEXT_PUBLIC_HOSTING: hosting,
+    // Dirección de las landings (src/lib/hosting.ts): en Cloudflare, el «recepcionista» (cloudflare/recepcion)
+    NEXT_PUBLIC_LANDINGS_URL: process.env.NEXT_PUBLIC_LANDINGS_URL ?? (hosting === "cloudflare" ? "https://tienda.nodoapp.workers.dev" : ""),
+  },
   turbopack: {
     rules: {
       "*.css": {

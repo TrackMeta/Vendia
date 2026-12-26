@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { env } from "@/lib/env";
 import { normalizeContent } from "./defaults";
 import { stripContentCosts } from "./public-content";
@@ -23,13 +24,18 @@ function anonClient() {
   });
 }
 
+async function loadPublicLanding(storeSlug: string, slug: string): Promise<PublicLanding | null> {
+  const { data, error } = await anonClient().rpc("get_public_landing", { p_store_slug: storeSlug, p_slug: slug });
+  if (error) throw new Error(`get_public_landing: ${error.message}`);
+  return (data as PublicLanding | null) ?? null;
+}
+
+/** Directo de la base (una vez por página): para la copia que guarda el «recepcionista» justo al publicar. */
+export const getFreshPublicLanding = cache(loadPublicLanding);
+
 export async function getPublicLanding(storeSlug: string, slug: string): Promise<PublicLanding | null> {
   const cached = unstable_cache(
-    async () => {
-      const { data, error } = await anonClient().rpc("get_public_landing", { p_store_slug: storeSlug, p_slug: slug });
-      if (error) throw new Error(`get_public_landing: ${error.message}`);
-      return (data as PublicLanding | null) ?? null;
-    },
+    () => loadPublicLanding(storeSlug, slug),
     ["public-landing", storeSlug, slug],
     { tags: [landingCacheTag(storeSlug, slug)], revalidate: LANDING_CACHE_SECONDS },
   );

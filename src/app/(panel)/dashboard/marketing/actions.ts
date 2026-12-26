@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
@@ -13,7 +13,7 @@ import { reportError } from "@/lib/report-error";
 import { type AdAccount, createPixel, grantAdAccountAccess, inspectToken, listPixels, MetaApiError, type Pixel, cleanToken, tokenPermissions } from "@/modules/meta/marketing-api";
 import { SYNC_INTERVALS, type SyncInterval } from "@/modules/meta/schedule";
 import { FIRST_SYNC_DAYS, syncMetaStore } from "@/modules/meta/sync";
-import { landingCacheTag } from "@/modules/landing/public-data";
+import { refreshLandings } from "@/modules/landing/cache";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -40,7 +40,7 @@ const schema = z.object({
 async function revalidateStoreLandings(storeId: string, storeSlug: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("landing_pages").select("slug").eq("store_id", storeId);
-  for (const l of data ?? []) revalidateTag(landingCacheTag(storeSlug, l.slug), { expire: 0 });
+  refreshLandings(storeSlug, (data ?? []).map((l) => l.slug));
 }
 
 export async function saveMetaSettings(_prev: ActionResult | undefined, formData: FormData): Promise<ActionResult> {

@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { publicAssetUrl } from "@/lib/env";
 import { finishSlug, slugifyTyping } from "@/lib/format";
+import { LANDINGS_URL } from "@/lib/hosting";
 import { cn } from "@/lib/utils";
 import { createFormBlock, createPageBlock, newBlockId } from "@/modules/landing/defaults";
 import { LandingRenderer } from "@/modules/landing/render/landing-renderer";
@@ -304,6 +305,7 @@ export function LandingBuilder({
   const selectedForm = content.form_blocks.find((b) => b.id === selectedId) ?? null;
   const product = products.find((p) => p.id === productId) ?? products[0];
   const publicPath = `/p/${storeSlug}/${slug}`;
+  const publicUrl = `${LANDINGS_URL || (typeof window === "undefined" ? "" : window.location.origin)}${publicPath}`;
   const ctx = { storeId, folder: `landings/${landing.id}`, products };
 
   const renderData: LandingRenderData = useMemo(
@@ -536,7 +538,7 @@ export function LandingBuilder({
         {dirty ? <span className="text-xs text-muted-foreground">Sin guardar</span> : null}
         <div className="ml-auto flex items-center gap-2">
           {status === "published" ? (
-            <a href={publicPath} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1 text-sm text-muted-foreground hover:underline sm:flex">
+            <a href={`${LANDINGS_URL}${publicPath}`} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1 text-sm text-muted-foreground hover:underline sm:flex">
               Ver <ExternalLink className="size-3.5" />
             </a>
           ) : null}
@@ -553,7 +555,7 @@ export function LandingBuilder({
             <DropdownMenuContent align="end">
               <DropdownMenuItem
                 onClick={() => {
-                  void navigator.clipboard.writeText(`${window.location.origin}${publicPath}`);
+                  void navigator.clipboard.writeText(publicUrl);
                   toast.success("Link copiado");
                 }}
               >
@@ -597,7 +599,7 @@ export function LandingBuilder({
             content={content}
             active={angleKey}
             mainAngle={settings.angle}
-            publicUrl={typeof window === "undefined" ? publicPath : `${window.location.origin}${publicPath}`}
+            publicUrl={publicUrl}
             onSelect={(key) => {
               setAngleKey(key);
               setTab("page");

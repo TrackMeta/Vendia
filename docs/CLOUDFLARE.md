@@ -9,6 +9,13 @@
 - Dirección: **`https://vendia.nodoapp.workers.dev`**. Más adelante se le pondrá un **dominio propio**.
 - El servidor corre junto a la base de Supabase (São Paulo), como en Vercel (`placement` en `wrangler.jsonc`).
 - Caché de las landings: **KV** de Cloudflare (gratis, sin tarjeta). Publicar o editar la limpia en menos de ~1 minuto. (El D1 «vendia-cache» ya no se usa: quedó en EE. UU. y sumaba ~150 ms por visita.)
+- **Landings: las entrega el «recepcionista»** (`cloudflare/recepcion`, proyecto **«tienda»** → `https://tienda.nodoapp.workers.dev`),
+  un programa de 6 KB que guarda la página ya armada. Tras una pausa la primera visita baja de ~1.6 s a ~0.7 s, porque no espera a que se prenda Vendia (11 MB).
+  - Al publicar o editar en el panel, Vendia le avisa (`src/modules/landing/cache.ts`) y la copia se renueva; en otras ciudades puede tardar hasta 1 minuto.
+  - Landings con prueba A/B o de precio, y links con ángulo (`?a=`): pasan siempre por Vendia.
+  - Guarda también el JS y CSS de cada página: una versión nueva de Vendia no rompe las copias.
+  - Los links con la dirección de Vendia (`/p/…`) siguen funcionando. Para apagarlo: `NEXT_PUBLIC_LANDINGS_URL` vacía en las variables de armado.
+  - Se publica solo desde GitHub: directorio raíz `cloudflare/recepcion`, comando `npx wrangler deploy`, sin variables.
 - Tarea diaria: el reloj de Cloudflare (`cloudflare/worker.ts`), **encendida** (`CRON_ACTIVO = "si"`). Vercel ya no tiene cron.
 - **Dominios propios**: ocultos en Cloudflare. Requieren que Vendia tenga su propio dominio (Cloudflare for SaaS).
 - Plan **gratis** para empezar. Si algo se pasa de los 10 ms por visita (error 1102), se pasa al plan de 5 dólares (es por cuenta: cubre también a Nodo).

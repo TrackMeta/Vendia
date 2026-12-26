@@ -17,7 +17,9 @@
   "placement": { "region": "aws:sa-east-1" },
   "services": [
     // Se llama a sí mismo para refrescar la caché (el nombre debe ser igual a "name")
-    { "binding": "WORKER_SELF_REFERENCE", "service": "vendia" }
+    { "binding": "WORKER_SELF_REFERENCE", "service": "vendia" },
+    // «Recepcionista» de las landings: se le avisa al publicar o editar (src/modules/landing/cache.ts)
+    { "binding": "TIENDA", "service": "tienda" }
   ],
   // Caché de las landings y registro de qué se limpió al publicar: los dos en el mismo KV «vendia-cache»
   // (creado a mano el 2026-12-18; el id no es secreto). Sus claves no chocan: «incremental-cache/…» y «<build>/<etiqueta>».

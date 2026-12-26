@@ -6,6 +6,7 @@ import { SimpleBadge } from "@/components/dashboard/status-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireOwner } from "@/lib/auth";
 import { formatDateTime, one } from "@/lib/format";
+import { LANDINGS_URL } from "@/lib/hosting";
 import { createClient } from "@/lib/supabase/server";
 import { NewLandingDialog } from "./new-landing-dialog";
 
@@ -76,7 +77,7 @@ export default async function LandingsPage({ searchParams }: PageProps<"/dashboa
                       </Link>
                       {l.status === "published" ? (
                         <a
-                          href={`/p/${store.slug}/${l.slug}`}
+                          href={`${LANDINGS_URL}/p/${store.slug}/${l.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1 text-xs text-muted-foreground hover:underline"

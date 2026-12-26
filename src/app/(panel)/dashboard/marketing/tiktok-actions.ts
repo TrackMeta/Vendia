@@ -1,11 +1,11 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { landingCacheTag } from "@/modules/landing/public-data";
+import { refreshLandings } from "@/modules/landing/cache";
 import { buildTikTokEvent, TIKTOK_EVENTS_URL } from "@/modules/tiktok/events";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
@@ -59,7 +59,7 @@ export async function saveTikTokSettings(_prev: ActionResult | undefined, formDa
   if (error) return { ok: false, error: "No se pudo guardar la configuración de TikTok" };
 
   const { data: landings } = await admin.from("landing_pages").select("slug").eq("store_id", store.id);
-  for (const l of landings ?? []) revalidateTag(landingCacheTag(store.slug, l.slug), { expire: 0 });
+  refreshLandings(store.slug, (landings ?? []).map((l) => l.slug));
   revalidatePath("/dashboard/marketing");
   return { ok: true, message: "Configuración de TikTok guardada" };
 }

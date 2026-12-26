@@ -1,14 +1,13 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
 import { finishSlug } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { createTemplate, TEMPLATES, type TemplateKey } from "@/modules/landing/defaults";
-import { revalidateProductLandings } from "@/modules/landing/cache";
-import { landingCacheTag } from "@/modules/landing/public-data";
+import { refreshLandings, revalidateProductLandings } from "@/modules/landing/cache";
 import { type LandingContent, landingContent, type PageBlock } from "@/modules/landing/schema";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
@@ -171,16 +170,17 @@ export async function saveLanding(
   }
   revalidatePath("/dashboard/landings");
   // Los ajustes (A/B, precio) valen al instante en la landing publicada
-  revalidateTag(landingCacheTag(store.slug, meta.data.slug), { expire: 0 });
+  const changed = [meta.data.slug];
   // Si cambió el enlace, el anterior deja de existir: se limpia su caché también
   if (current.slug !== meta.data.slug) {
-    revalidateTag(landingCacheTag(store.slug, current.slug), { expire: 0 });
+    changed.push(current.slug);
     // Las pruebas A/B de otras landings reparten visitas por enlace
     if (current.status === "published") {
       const { data: others } = await supabase.from("landing_pages").select("slug").eq("store_id", store.id).eq("status", "published");
-      for (const l of others ?? []) revalidateTag(landingCacheTag(store.slug, l.slug), { expire: 0 });
+      changed.push(...(others ?? []).map((l) => l.slug));
     }
   }
+  refreshLandings(store.slug, changed);
   return { ok: true, message: "Borrador guardado", priceTestStartedAt: priceTest.enabled ? priceTest.started_at : null };
 }
 
@@ -189,7 +189,7 @@ export async function publishLanding(landingId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("publish_landing_page", { p_landing_id: landingId });
   if (error) return { ok: false, error: error.code === "P0001" ? error.message : "No se pudo publicar" };
-  revalidateTag(landingCacheTag(store.slug, (data as { slug: string }).slug), { expire: 0 });
+  refreshLandings(store.slug, [(data as { slug: string }).slug]);
   revalidatePath("/dashboard/landings");
   return { ok: true, message: "¡Landing publicada!" };
 }
@@ -199,7 +199,7 @@ export async function unpublishLanding(landingId: string): Promise<ActionResult>
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("unpublish_landing_page", { p_landing_id: landingId });
   if (error) return { ok: false, error: "No se pudo despublicar" };
-  revalidateTag(landingCacheTag(store.slug, (data as { slug: string }).slug), { expire: 0 });
+  refreshLandings(store.slug, [(data as { slug: string }).slug]);
   revalidatePath("/dashboard/landings");
   return { ok: true, message: "Landing despublicada" };
 }
@@ -240,7 +240,7 @@ export async function deleteLanding(landingId: string): Promise<ActionResult> {
   const { data } = await supabase.from("landing_pages").select("slug").eq("id", landingId).eq("store_id", store.id).single();
   const { error } = await supabase.from("landing_pages").delete().eq("id", landingId).eq("store_id", store.id);
   if (error) return { ok: false, error: "No se pudo eliminar" };
-  if (data) revalidateTag(landingCacheTag(store.slug, data.slug), { expire: 0 });
+  if (data) refreshLandings(store.slug, [data.slug]);
   revalidatePath("/dashboard/landings");
   redirect("/dashboard/landings");
 }
@@ -318,7 +318,7 @@ export async function finishPriceTest(landingId: string, keep: "A" | "B"): Promi
     .eq("id", landingId)
     .eq("store_id", store.id);
   if (error) return { ok: false, error: "No se pudo terminar la prueba" };
-  revalidateTag(landingCacheTag(store.slug, landing.slug), { expire: 0 });
+  refreshLandings(store.slug, [landing.slug]);
   // Los precios B cambian las ofertas del producto: valen para todas sus landings
   if (keep === "B") await revalidateProductLandings(store.id, store.slug, landing.product_id);
   revalidatePath(`/dashboard/landings/${landingId}`);

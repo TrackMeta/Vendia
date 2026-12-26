@@ -1,0 +1,14 @@
+// PRUEBA (rama recepcion-prueba): «recepcionista» de las landings → https://tienda.nodoapp.workers.dev
+// Entrega la landing ya armada sin despertar a Vendia (el proyecto «vendia» no cambia).
+// Se publica desde GitHub con directorio raíz cloudflare/recepcion y `npx wrangler deploy`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "tienda",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  // Vendia, por el enlace interno: arma la página la primera vez y atiende todo lo demás
+  "services": [{ "binding": "VENDIA", "service": "vendia" }],
+  // El mismo KV «vendia-cache»; sus claves empiezan con «recepcion/» y no chocan con las de Vendia
+  "kv_namespaces": [{ "binding": "PAGINAS", "id": "0b29ffa7845146e3be9ee5a9e60a5d45" }],
+  "observability": { "enabled": true }
+}
